@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#060105" />
+  <title>I love you Sumu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #060105;
+      font-family: 'Poppins', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      color: #fff0f8;
+    }
+
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: block;
+      background: radial-gradient(circle at 50% 48%, #210414 0%, #0d0209 50%, #050104 100%);
+      touch-action: none;
+    }
+
+    #intro-layer {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      pointer-events: none;
+      z-index: 10;
+      transition: opacity 0.9s ease;
+    }
+
+    #intro-text {
+      text-align: center;
+      font-size: clamp(1.35rem, 5.4vw, 2.55rem);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      line-height: 1.45;
+      color: #fff4fa;
+      text-shadow:
+        0 0 10px rgba(255, 255, 255, 0.9),
+        0 0 22px rgba(255, 51, 153, 0.95),
+        0 0 42px rgba(255, 26, 140, 0.85);
+      opacity: 0;
+      transform: translateY(10px) scale(0.97);
+      transition: opacity 0.85s ease, transform 0.85s ease;
+      max-width: 90vw;
+    }
+
+    #intro-text.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    #rabbani-btn {
+      position: fixed;
+      right: 16px;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      z-index: 25;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      padding: 6px 10px;
+      cursor: pointer;
+      opacity: 0.92;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #rabbani-btn:hover,
+    #rabbani-btn:active {
+      opacity: 1;
+      transform: scale(1.06);
+    }
+
+    #secret-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(6, 1, 5, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    #secret-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .secret-card {
+      position: relative;
+      width: min(90vw, 370px);
+      padding: 32px 24px 28px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(46, 8, 28, 0.82), rgba(18, 3, 12, 0.92));
+      border: 1px solid rgba(255, 110, 185, 0.42);
+      box-shadow:
+        0 0 28px rgba(255, 26, 140, 0.28),
+        0 18px 40px rgba(0, 0, 0, 0.65);
+      text-align: center;
+      transform: scale(0.92) translateY(10px);
+      transition: transform 0.35s ease;
+    }
+
+    #secret-modal.open .secret-card {
+      transform: scale(1) translateY(0);
+    }
+
+    #close-modal {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffe8f4;
+      font-size: 1rem;
+      line-height: 30px;
+      cursor: pointer;
+    }
+
+    .secret-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 1.05rem;
+      font-weight: 500;
+      line-height: 1.55;
+      color: #fff2f9;
+      text-shadow: 0 0 12px rgba(255, 79, 163, 0.45);
+    }
+
+    .secret-roses {
+      font-size: 1.25rem;
+      letter-spacing: 0.12em;
+      margin-top: 4px;
+    }
+  </style>
+    </head>
+  <body>
+  <canvas id="scene"></canvas>
+
+  <div id="intro-layer">
+    <div id="intro-text"></div>
+  </div>
+
+  <button id="rabbani-btn" type="button" aria-label="Message from Rabbani">Rabbani</button>
+
+  <div id="secret-modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="secret-card">
+      <button id="close-modal" type="button" aria-label="Close">✕</button>
+      <div class="secret-lines">
+        <p>Can't you love me, Sumu 🥺?</p>
+        <p>Can't you be mine 🫀?</p>
+        <p>Can't you be my everything ❤️?</p>
+        <p class="secret-roses">🥀🥀🥀🥀🥀🥀</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const canvas = document.getElementById('scene');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d', { alpha: false });
+      if (!ctx) return;
+
+      const introLayer = document.getElementById('intro-layer');
+      const introText = document.getElementById('intro-text');
+      const rabbaniBtn = document.getElementById('rabbani-btn');
+      const secretModal = document.getElementById('secret-modal');
+      const closeModalBtn = document.getElementById('close-modal');
+
+      const HEART_PHRASE = 'I LOVE YOU SUMU';
+      const HEART_PHRASE_COUNT = 80;
+      const HEART_FLOW_SPEED = 0.06; // Very slow & smooth flow (rad/sec)
+
+      const NEON_TIERS = [
+        { fill: '#FF1A8C', glow: 'rgba(255, 26, 140, 0.95)', blur: 10 },
+        { fill: '#FF3399', glow: 'rgba(255, 51, 153, 0.95)', blur: 11 },
+        { fill: '#FF66B3', glow: 'rgba(255, 102, 179, 0.95)', blur: 12 },
+        { fill: '#FFB3DA', glow: 'rgba(255, 153, 208, 0.95)', blur: 13 },
+        { fill: '#FFF0F8', glow: 'rgba(255, 102, 185, 1.00)', blur: 15 }
+      ];
+
+      let width = 390;
+      let height = 844;
+      let cx = 195;
+      let cy = 422;
+      let dpr = 1;
+      let heartScale = 10;
+
+      let phase = 'intro'; // 'intro' -> 'heart'
+      let heartRevealStart = 0;
+
+      const phraseSprites = [];
+      const cornerBadges = [];
+      const sparkles = [];
+
+      function createPhraseSprite(text, fontPx, tier) {
+        const off = document.createElement('canvas');
+        const octx = off.getContext('2d');
+        const fontStr = `700 ${fontPx}px 'Poppins', ui-sans-serif, system-ui, sans-serif`;
+        octx.font = fontStr;
+        const measured = Math.ceil(octx.measureText(text).width);
+        const padX = Math.ceil(fontPx * 0.65 + tier.blur * 1.4);
+        const padY = Math.ceil(fontPx * 0.75 + tier.blur * 1.4);
+
+        off.width = Math.max(24, measured + padX * 2);
+        off.height = Math.max(24, Math.round(fontPx * 1.4) + padY * 2);
+
+        const sctx = off.getContext('2d');
+        sctx.font = fontStr;
+        sctx.textAlign = 'center';
+        sctx.textBaseline = 'middle';
+        sctx.shadowColor = tier.glow;
+        sctx.shadowBlur = tier.blur;
+        sctx.fillStyle = tier.fill;
+        sctx.fillText(text, off.width * 0.5, off.height * 0.5);
+
+        return off;
+      }
+
+      function buildSprites() {
+        phraseSprites.length = 0;
+        const baseFont = Math.max(10.5, Math.min(14.5, Math.min(width, height) * 0.029));
+        for (let i = 0; i < NEON_TIERS.length; i++) {
+          phraseSprites.push(createPhraseSprite(HEART_PHRASE, baseFont, NEON_TIERS[i]));
+        }
+      }
+
+      function initCornerBadges() {
+        cornerBadges.length = 0;
+        // Subtle R❤️S placed strictly in outer corners/perimeter away from the central heart
+        const slots = [
+          { x: 0.11, y: 0.09 },
+          { x: 0.89, y: 0.10 },
+          { x: 0.09, y: 0.24 },
+          { x: 0.91, y: 0.25 },
+          { x: 0.09, y: 0.78 },
+          { x: 0.90, y: 0.76 },
+          { x: 0.13, y: 0.91 },
+          { x: 0.50, y: 0.07 },
+          { x: 0.30, y: 0.93 }
+        ];
+
+        for (let i = 0; i < slots.length; i++) {
+          cornerBadges.push({
+            xRatio: slots[i].x,
+            yRatio: slots[i].y,
+            driftX: (Math.random() - 0.5) * 8,
+            driftY: (Math.random() - 0.5) * 8,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.35 + Math.random() * 0.25,
+            baseAlpha: 0.11 + Math.random() * 0.11,
+            size: Math.max(11, Math.min(14, Math.min(width, height) * 0.028))
+          });
+        }
+      }
+
+      function handleResize() {
+        width = Math.max(280, window.innerWidth || document.documentElement.clientWidth || 390);
+        height = Math.max(360, window.innerHeight || document.documentElement.clientHeight || 844);
+        cx = width * 0.5;
+        cy = height * 0.5;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const usableW = width * 0.76;
+        const usableH = height * 0.68;
+        heartScale = Math.min(usableW / 34, usableH / 32);
+
+        buildSprites();
+        initCornerBadges();
+      }
+          function heartPoint(t) {
+        const s = Math.sin(t);
+        const x = 16 * s * s * s;
+        const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        return { x, y };
+      }
+
+      function spawnSparkles(x, y, count) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 18 + Math.random() * 52;
+          sparkles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 18,
+            life: 1,
+            decay: 0.55 + Math.random() * 0.45,
+            size: 7 + Math.random() * 7,
+            isHeart: Math.random() < 0.7
+          });
+        }
+        if (sparkles.length > 65) {
+          sparkles.splice(0, sparkles.length - 65);
+        }
+      }
+
+      function drawCornerBadges(elapsed, fade) {
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        for (let i = 0; i < cornerBadges.length; i++) {
+          const b = cornerBadges[i];
+          const px = b.xRatio * width + Math.sin(elapsed * b.speed + b.phase) * b.driftX;
+          const py = b.yRatio * height + Math.cos(elapsed * b.speed * 0.85 + b.phase) * b.driftY;
+          const breath = 0.7 + 0.3 * Math.sin(elapsed * 0.8 + b.phase);
+
+          ctx.globalAlpha = b.baseAlpha * breath * fade;
+          ctx.font = `500 ${b.size}px 'Poppins', sans-serif`;
+          ctx.shadowColor = 'rgba(255, 79, 163, 0.35)';
+          ctx.shadowBlur = 6;
+          ctx.fillStyle = '#ffd6eb';
+          ctx.fillText('R❤️S', px, py);
+        }
+        ctx.restore();
+      }
+
+      function drawParametricHeart(elapsed, fade) {
+        if (!phraseSprites.length || fade <= 0.005) return;
+
+        // Soft ambient radial glow behind the heart
+        const glowR = heartScale * 22;
+        const bgGlow = ctx.createRadialGradient(cx, cy, heartScale * 2, cx, cy, glowR);
+        bgGlow.addColorStop(0, `rgba(255, 26, 140, ${0.18 * fade})`);
+        bgGlow.addColorStop(0.55, `rgba(255, 51, 153, ${0.07 * fade})`);
+        bgGlow.addColorStop(1, 'rgba(6, 1, 5, 0)');
+        ctx.fillStyle = bgGlow;
+        ctx.beginPath();
+        ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
+        ctx.fill();
+
+        const pulse = 1 + 0.022 * Math.sin(elapsed * 1.45);
+        const scale = heartScale * pulse;
+        const offsetY = cy - heartScale * 0.8;
+
+        for (let i = 0; i < HEART_PHRASE_COUNT; i++) {
+          const baseT = (i / HEART_PHRASE_COUNT) * Math.PI * 2;
+          const t = baseT + elapsed * HEART_FLOW_SPEED;
+          const pt = heartPoint(t);
+
+          const px = cx + pt.x * scale;
+          const py = offsetY + pt.y * scale;
+
+          // Smooth traveling neon shimmer wave around the heart contour
+          const wave = 0.5 + 0.5 * Math.sin(t * 2 - elapsed * 1.15);
+          const tierIdx = Math.min(
+            NEON_TIERS.length - 1,
+            Math.floor(wave * NEON_TIERS.length)
+          );
+          const sprite = phraseSprites[tierIdx];
+
+          const depthAlpha = (0.76 + 0.24 * wave) * fade;
+          const itemScale = 0.92 + 0.14 * wave;
+
+          ctx.save();
+          ctx.globalAlpha = depthAlpha;
+          ctx.translate(px, py);
+          ctx.scale(itemScale, itemScale);
+          ctx.drawImage(sprite, -sprite.width * 0.5, -sprite.height * 0.5);
+          ctx.restore();
+        }
+      }
+
+      function drawCenterSumu(elapsed, fade) {
+        if (fade <= 0.005) return;
+
+        const pulse = 1 + 0.028 * Math.sin(elapsed * 1.65);
+        const nameSize = Math.max(42, Math.min(72, Math.round(heartScale * 4.9)));
+        const heartIconSize = Math.max(20, Math.round(nameSize * 0.42));
+        const centerY = cy - heartScale * 0.9;
+
+        ctx.save();
+        ctx.globalAlpha = fade;
+        ctx.translate(cx, centerY);
+        ctx.scale(pulse, pulse);
+
+        ctx.font = `400 ${nameSize}px 'Great Vibes', Georgia, cursive`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(255, 51, 153, 0.95)';
+        ctx.shadowBlur = 22;
+        ctx.fillStyle = '#fff5fb';
+        ctx.fillText('Sumu', 0, -heartIconSize * 0.35);
+
+        const iconPulse = 1 + 0.09 * Math.sin(elapsed * 2.2);
+        ctx.save();
+        ctx.translate(0, nameSize * 0.44);
+        ctx.scale(iconPulse, iconPulse);
+        ctx.font = `600 ${heartIconSize}px 'Poppins', sans-serif`;
+        ctx.shadowColor = 'rgba(255, 26, 140, 1)';
+        ctx.shadowBlur = 16;
+        ctx.fillStyle = '#ff4da6';
+        ctx.fillText('♡', 0, 0);
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawSparkles(dt) {
+        for (let i = sparkles.length - 1; i >= 0; i--) {
+          const sp = sparkles[i];
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.life -= sp.decay * dt;
+          if (sp.life <= 0) {
+            sparkles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sp.life);
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.shadowColor = 'rgba(255, 51, 153, 0.95)';
+          ctx.shadowBlur = 10;
+          ctx.fillStyle = sp.isHeart ? '#ff66b3' : '#fff0f8';
+          ctx.font = `${Math.round(sp.size)}px sans-serif`;
+          ctx.fillText(sp.isHeart ? '♡' : '✦', sp.x, sp.y);
+          ctx.restore();
+        }
+    }
+          // --- Phase 1: Opening 4 Lines ---
+      const INTRO_LINES = [
+        'I love you Sumu',
+        'I love you beyond Infinity',
+        'I love you from the core of my heart',
+        'I love you'
+      ];
+      const LINE_HOLD_MS = 2700;
+      const LINE_GAP_MS = 850;
+      const LINE_TOTAL_MS = LINE_HOLD_MS + LINE_GAP_MS;
+
+      let introStartMs = performance.now();
+      let shownLineIdx = -1;
+
+      function updateIntro(now) {
+        if (phase !== 'intro') return;
+        const elapsedMs = now - introStartMs;
+        const idx = Math.floor(elapsedMs / LINE_TOTAL_MS);
+
+        if (idx >= INTRO_LINES.length) {
+          phase = 'heart';
+          heartRevealStart = now;
+          introText.classList.remove('visible');
+          introLayer.style.opacity = '0';
+          return;
+        }
+
+        const localMs = elapsedMs % LINE_TOTAL_MS;
+        if (idx !== shownLineIdx) {
+          shownLineIdx = idx;
+          introText.textContent = INTRO_LINES[idx];
+        }
+
+        if (localMs < LINE_HOLD_MS) {
+          if (!introText.classList.contains('visible')) {
+            introText.classList.add('visible');
+          }
+        } else {
+          if (introText.classList.contains('visible')) {
+            introText.classList.remove('visible');
+          }
+        }
+      }
+
+      // --- Soft Web Audio "I-love-you, I-love-you, I-love-you" Music-Box Tune ---
+      let audioCtx = null;
+      let masterGain = null;
+      let tuneStarted = false;
+      let noteIdx = 0;
+      let nextNoteAt = 0;
+      let tuneTimer = null;
+
+      // Gentle 3-syllable motif ("I-love-you") repeated tenderly in warm rose-major chords
+      const LOVE_MELODY = [
+        // "I - love - you" (phrase 1)
+        { freq: 523.25, dur: 0.48, gap: 0.44, pad: [261.63, 329.63, 392.00] },
+        { freq: 659.25, dur: 0.52, gap: 0.44 },
+        { freq: 587.33, dur: 1.10, gap: 0.98 },
+        // "I - love - you" (phrase 2)
+        { freq: 440.00, dur: 0.48, gap: 0.44, pad: [220.00, 261.63, 329.63] },
+        { freq: 523.25, dur: 0.52, gap: 0.44 },
+        { freq: 493.88, dur: 1.10, gap: 0.98 },
+        // "I - love - you" (phrase 3)
+        { freq: 440.00, dur: 0.48, gap: 0.44, pad: [174.61, 220.00, 261.63] },
+        { freq: 587.33, dur: 0.52, gap: 0.44 },
+        { freq: 523.25, dur: 1.45, gap: 1.30 }
+      ];
+
+      function initAudio() {
+        if (audioCtx) return true;
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return false;
+
+        audioCtx = new AudioCtor();
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 1850;
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.0001;
+
+        filter.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+        audioCtx._softFilter = filter;
+        return true;
+      }
+
+      function playTone(freq, startTime, duration, peak, type) {
+        if (!audioCtx || !audioCtx._softFilter) return;
+        const osc = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
+
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        env.gain.setValueAtTime(0.0001, startTime);
+        env.gain.linearRampToValueAtTime(peak, startTime + 0.045);
+        env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+        osc.connect(env);
+        env.connect(audioCtx._softFilter);
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.05);
+      }
+
+      function runTuneScheduler() {
+        if (!audioCtx || !tuneStarted) return;
+        while (nextNoteAt < audioCtx.currentTime + 0.35) {
+          const step = LOVE_MELODY[noteIdx % LOVE_MELODY.length];
+          playTone(step.freq, nextNoteAt, step.dur, 0.065, 'sine');
+          playTone(step.freq * 2, nextNoteAt, step.dur * 0.55, 0.015, 'sine');
+
+          if (step.pad) {
+            for (let p = 0; p < step.pad.length; p++) {
+              playTone(step.pad[p], nextNoteAt, 2.2, 0.022, 'triangle');
+            }
+          }
+
+          nextNoteAt += step.gap;
+          noteIdx++;
+        }
+      }
+
+      async function startLoveTune() {
+        if (!initAudio()) return;
+        if (audioCtx.state === 'suspended') {
+          try {
+            await audioCtx.resume();
+          } catch (_) {
+            return;
+          }
+        }
+        if (audioCtx.state === 'running' && !tuneStarted) {
+          tuneStarted = true;
+          noteIdx = 0;
+          nextNoteAt = audioCtx.currentTime + 0.08;
+          const now = audioCtx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(0.0001, now);
+          masterGain.gain.linearRampToValueAtTime(0.75, now + 0.8);
+          runTuneScheduler();
+          if (tuneTimer === null) {
+            tuneTimer = window.setInterval(runTuneScheduler, 140);
+          }
+        }
+    }
+          // --- Secret Modal ("Rabbani") ---
+      function openSecretModal() {
+        secretModal.classList.add('open');
+        secretModal.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeSecretModal() {
+        secretModal.classList.remove('open');
+        secretModal.setAttribute('aria-hidden', 'true');
+      }
+
+      rabbaniBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        startLoveTune();
+        openSecretModal();
+      });
+
+      closeModalBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeSecretModal();
+      });
+
+      secretModal.addEventListener('click', (e) => {
+        if (e.target === secretModal) {
+          closeSecretModal();
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeSecretModal();
+      });
+
+      // --- Audio Autoplay & Touch Sparkles ---
+      startLoveTune();
+
+      canvas.addEventListener('pointerdown', (e) => {
+        startLoveTune();
+        spawnSparkles(e.clientX, e.clientY, 6);
+      }, { passive: true });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (e.buttons > 0 || e.pointerType === 'touch') {
+          if (Math.random() < 0.32) {
+            spawnSparkles(e.clientX, e.clientY, 2);
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener('resize', handleResize, { passive: true });
+      window.addEventListener('orientationchange', () => {
+        setTimeout(handleResize, 120);
+      }, { passive: true });
+
+      handleResize();
+
+      const startTime = performance.now();
+      let prevTime = startTime;
+
+      function tick(now) {
+        const elapsed = Math.max(0, (now - startTime) / 1000);
+        const dt = Math.min(0.05, Math.max(0.001, (now - prevTime) / 1000));
+        prevTime = now;
+
+        ctx.fillStyle = '#060105';
+        ctx.fillRect(0, 0, width, height);
+
+        updateIntro(now);
+
+        if (phase === 'heart') {
+          const revealElapsed = Math.max(0, (now - heartRevealStart) / 1000);
+          const heartFade = Math.min(1, revealElapsed / 1.5);
+          drawCornerBadges(elapsed, heartFade);
+          drawParametricHeart(elapsed, heartFade);
+          drawCenterSumu(elapsed, heartFade);
+        }
+
+        drawSparkles(dt);
+        requestAnimationFrame(tick);
+      }
+
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
